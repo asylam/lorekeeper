@@ -109,6 +109,9 @@
                             $('.stop').addClass('hide');
                             for(var i = 0; i < responses.length; i++) {
                                 var response = responses[i];
+                                if(response['dialogue'].length > 25) ending = '...';
+                                else ending = '';
+                                response['dialogue'] = response['dialogue'].substring(0,25)+ending;
                                 $("#responses").append("<br><div class='btn btn-primary mr-1' onClick='response("+ response['id'] +")'>" + response['dialogue'] + "</div>").hide().fadeIn(200);
                             }
                         }
