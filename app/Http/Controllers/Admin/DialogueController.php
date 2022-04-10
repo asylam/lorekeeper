@@ -7,6 +7,7 @@ use Config;
 use Illuminate\Http\Request;
 
 use App\Models\Dialogue;
+use App\Models\DialogueLink;
 
 use App\Models\Character\Character;
 use App\Models\Character\CharacterDialogueImage;
@@ -52,6 +53,13 @@ class DialogueController extends Controller
                 'type' => 'Character',
             ]);
         }
+        elseif($type == 'Link')
+        {
+            return view('admin.dialogue._type', [
+                'types' => ['None' => 'Select a Dialogue'] + Dialogue::find($parent)->allChildren()->pluck('dropdown', 'id')->toArray(),
+                'type' => 'Link',
+            ]);
+        }
         else return '';
     }
 
@@ -62,7 +70,8 @@ class DialogueController extends Controller
     {
         $id = $request->input('id');
         $dialogue = Dialogue::find($request->input('dialogue'));
-        $character = Character::find($id);
+        if($type == 'Character') $character = Character::find($id);
+        elseif($type == 'Link') return 'Dialogue taken from link.';
         if(!$character) return 'Error finding character';
 
         return view('admin.dialogue._images', [
@@ -311,5 +320,61 @@ class DialogueController extends Controller
             foreach($service->errors()->getMessages()['error'] as $error) flash($error)->error();
         }
         return redirect()->to('admin/dialogue/character-images');
+    }
+    
+    
+    /***************
+     *  LINKS
+     ****************/
+
+
+
+
+    public function getEditLink($id)
+    {
+        $link = DialogueLink::findOrFail($id);
+        $children = $link->parent->topParent()->allChildren()->pluck('dropdown', 'id')->toArray();
+
+        return view('admin.dialogue._edit_link_modal', [
+            'link'      => $link,
+            'children'  => $children,
+        ]);
+    }
+
+    public function postEditLink(Request $request, DialogueManager $service, $id)
+    {
+        $data = $request->only([
+            'child_id'
+        ]);
+        if($service->editLink(DialogueLink::find($id), $data)) {
+            flash('Link updated successfully.')->success();
+        }
+        else {
+            foreach($service->errors()->getMessages()['error'] as $error) flash($error)->error();
+        }
+        return redirect()->back();
+    }
+
+    public function getDeleteLink($id)
+    {
+        $link = DialogueLink::find($id);
+        if(!$link) abort(404);
+        return view('admin.dialogue._delete_link_modal', [
+            'link' => $link
+        ]);
+    }
+
+    public function postDeleteLink(Request $request, DialogueManager $service, $id)
+    {
+        $link = DialogueLink::find($id);
+        if(!$link) abort(404);
+
+        if($service->deleteLink($link)) {
+            flash('Link deleted successfully.')->success();
+        }
+        else {
+            foreach($service->errors()->getMessages()['error'] as $error) flash($error)->error();
+        }
+        return redirect()->back();
     }
 }
