@@ -40,6 +40,8 @@ class DialogueController extends Controller
     public function checkType(Request $request)
     {
         $type = $request->input('type');
+        $parent = $request->input('tree');
+        
         if($type == 'User') {
             return view('admin.dialogue._type', [
                 'types' => User::orderBy('name')->pluck('name', 'id'),
