@@ -6,6 +6,7 @@ use DB;
 use Config;
 
 use App\Models\Dialogue;
+use App\Models\DialogueLink;
 
 use App\Models\Character\Character;
 use App\Models\User\User;
