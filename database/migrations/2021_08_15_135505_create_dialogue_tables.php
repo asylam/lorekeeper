@@ -16,7 +16,7 @@ class CreateDialogueTables extends Migration
         Schema::create('dialogues', function (Blueprint $table) {
             $table->engine = 'MyISAM';
             $table->id();
-            $table->text('dialogue')->default(null)->nullable()->index();
+            $table->text('dialogue')->default(null)->nullable();
             //
             $table->string('speaker_name')->default(null)->nullable();
             $table->integer('speaker_id')->default(null)->nullable();
