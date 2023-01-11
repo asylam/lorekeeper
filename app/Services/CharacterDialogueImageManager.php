@@ -5,7 +5,7 @@ use App\Services\Service;
 use DB;
 use Config;
 
-use App\Models\Dialogue;
+use App\Models\Dialogue\Dialogue;
 
 use App\Models\Character\Character;
 use App\Models\Character\CharacterDialogueImage;

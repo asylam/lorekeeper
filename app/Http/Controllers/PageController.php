@@ -10,6 +10,8 @@ use App\Http\Controllers\Controller;
 
 use App\Models\SitePage;
 
+use App\Models\Dialogue\Dialogue;
+
 class PageController extends Controller
 {
     /*

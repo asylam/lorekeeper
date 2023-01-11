@@ -189,6 +189,14 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany('App\Models\Character\CharacterBookmark')->where('user_id', $this->id);
     }
 
+    /**
+     * Get all of the user's dialogue interactions.
+     */
+    public function dialogues()
+    {
+        return $this->hasMany('App\Models\User\UserDialogue');
+    }
+
     /**********************************************************************************************
 
         SCOPES

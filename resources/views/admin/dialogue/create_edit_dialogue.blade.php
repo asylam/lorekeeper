@@ -34,6 +34,11 @@
     {!! Form::text('speaker_name', $dialogue->speaker_name, ['class' => 'form-control', 'placeholder' => 'Type "Username" for the user\'s name']) !!}
 </div>
 
+<div class="form-group">
+    {!! Form::label('view_limit', 'View Limit') !!} {!! add_help('If you want to limit how many times a dialogue can be viewed, set it here. Leave as 0 for no limit. This only applies to the root dialogue, the limit propogates into the tree.') !!}
+    {!! Form::number('view_limit', $dialogue->view_limit ?? 0, ['class' => 'form-control', 'min' => 0]) !!}
+</div>
+
 <div class="row">
     <div class="col-md-6">
         <div class="form-group">
@@ -81,7 +86,7 @@
             <div>
                 @if($dialogue->speaker)
                 <div>
-                    <a href="{{ $dialogue->speaker->url }}"><img src="{{ $dialogue->image }}" class="img-thumbnail" /></a>
+                    <a href="{{ $dialogue->speaker->url }}"><img src="{{ $dialogue->image }}" class="img-thumbnail dialogue-img" style="max-width: 5em;"/></a>
                 </div>
                 @else
                 <div>
@@ -126,7 +131,7 @@
     
     <div class="card p-4">
         <h3>Preview</h3>
-        @include('components.dialogue', ['id' => $dialogue->id])
+        @include('components.dialogue', ['id' => $dialogue->id, 'staff' => True])
     </div>
 @endif
 

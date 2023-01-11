@@ -29,19 +29,26 @@
         });
     });
 
-    function startDialogue()
+    function startDialogue(skip = false)
     {
         $("#box").removeClass('hide');
-        var id = "<?php echo($id) ?>";
+        let id = "<?php echo($id) ?>";
         $("#responses").html("");
         $('.dialogue-button').addClass('hide');
 
+        let is_staff = "<?php echo(isset($staff) && $staff) ?>";
         $.ajax({
-                type: "GET", url: "{{ url('dialogue/get-text') }}?id="+id, dataType: "text"
+                type: "GET", url: "{{ url('dialogue/get-text') }}?id="+id+"&staff="+is_staff, dataType: "text"
             }).done(function (data) { 
                 //console.log(data);
-            var newData = JSON.parse(data);
+            let newData = JSON.parse(data);
             $("#dialogue").html('');
+            // if there's a view_limit we need to warn the user that continuing will cost them a view
+            if(skip && newData['view_limit']) {
+                // wait until the user presses continue
+                $("#box").html("<div class='alert alert-warning'>This dialogue has a view limit of " + newData['view_limit'] + " views. If you continue it will count as a view. <br><br> <div class='btn btn-primary' onClick='startDialogue(true)'>Continue?</div></div>");
+            }
+            else {
             if(newData['image']) {
                 $('#image-container').addClass('col-2');
                 $('#main-dialogue').removeClass('col-12');
@@ -62,6 +69,7 @@
             else $("#name").html("");
 
             typeWrite(newData['text'], newData);
+            }
         }).fail(function (jqXHR, textStatus, errorThrown) { 
             alert("AJAX call failed: " + textStatus + ", " + errorThrown); 
         });
@@ -108,18 +116,18 @@
                 else { 
                     clearInterval(timer);
                     if(data['responses']  && data['responses'].length > 0) {
-                        var responses = data['responses'];
+                        let responses = data['responses'];
                         if(responses.length > 1) {
                             $('.stop').addClass('hide');
-                            for(var i = 0; i < responses.length; i++) {
-                                var response = responses[i];
+                            for(let i = 0; i < responses.length; i++) {
+                                let response = responses[i];
                                 $("#responses").append("<br><div class='btn btn-primary mr-1' onClick='response("+ response['id'] +")'>" + response['name'] + "</div>").hide().fadeIn(200);
                             }
                         }
                         else {
                             $('.stop').addClass('hide');
-                            for(var i = 0; i < responses.length; i++) {
-                                var response = responses[i];
+                            for(let i = 0; i < responses.length; i++) {
+                                let response = responses[i];
                                 $("#responses").append("<br><div class='btn btn-primary mr-1' onClick='response("+ response['id'] +")'><i class='fas fa-caret-down'></i></div>").hide().fadeIn(200);
                             }
                         }
@@ -139,7 +147,7 @@
         $.ajax({
             type: "GET", url: "{{ url('dialogue/get-text') }}?id="+id, dataType: "text"
             }).done(function (data) { 
-            var newData = JSON.parse(data);
+            let newData = JSON.parse(data);
             if(newData['image']) { 
                 $('#image-container').addClass('col-2');
                     $('#main-dialogue').removeClass('col-12');

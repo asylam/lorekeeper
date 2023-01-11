@@ -5,7 +5,7 @@ use App\Services\Service;
 use DB;
 use Config;
 
-use App\Models\Dialogue;
+use App\Models\Dialogue\Dialogue;
 
 use App\Models\Character\Character;
 use App\Models\User\User;
@@ -51,7 +51,8 @@ class DialogueManager extends Service
                 'speaker_id' => $data['speaker_id'],
                 'parent_id' => null,
                 'image_id' => $data['image_id'],
-                'img_url' => $data['img_url']
+                'img_url' => $data['img_url'],
+                'view_limit' => $data['view_limit'] ?? 0
             ]);
 
             return $this->commitReturn($dialogue);
@@ -97,6 +98,7 @@ class DialogueManager extends Service
                 'parent_id' => null,
                 'image_id' => $data['image_id'],
                 'img_url' => $data['img_url'],
+                'view_limit' => $data['view_limit'] ?? 0
             ]);
 
             return $this->commitReturn($dialogue);

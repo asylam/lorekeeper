@@ -12,7 +12,7 @@
         <div class="member-image">
             @if($children->image)
             <div>
-                <img src="{{ $children->image }}" class="dialogue-img" />
+                <img src="{{ $children->image }}" class="dialogue-img img-thumbnail" />
             </div>
             @else
             <div>

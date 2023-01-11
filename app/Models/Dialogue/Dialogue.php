@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Dialogue;
 
 use Auth;
 
@@ -16,7 +16,8 @@ class Dialogue extends Model
      * @var array
      */
     protected $fillable = [
-        'dialogue_name', 'dialogue', 'speaker_name', 'speaker_id', 'speaker_type', 'parent_id', 'image_id', 'img_url'
+        'dialogue_name', 'dialogue', 'speaker_name', 'speaker_id', 'speaker_type', 'parent_id', 'image_id', 'img_url',
+        'view_limit'
     ];
 
     /**
@@ -45,7 +46,16 @@ class Dialogue extends Model
      */
     public function parent() 
     {
-        return $this->belongsTo('App\Models\Dialogue', 'parent_id');
+        return $this->belongsTo('App\Models\Dialogue\Dialogue', 'parent_id');
+    }
+
+    /**
+     * Get the root dialogue
+     */
+    public function getRootAttribute()
+    {
+        if($this->parent_id) return $this->parent->root();
+        else return $this;
     }
 
     /**
@@ -53,7 +63,7 @@ class Dialogue extends Model
      */
     public function children() 
     {
-        return $this->hasMany('App\Models\Dialogue', 'parent_id');
+        return $this->hasMany('App\Models\Dialogue\Dialogue', 'parent_id');
     }
 
     /**

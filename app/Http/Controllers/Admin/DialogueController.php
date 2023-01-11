@@ -6,7 +6,7 @@ use Auth;
 use Config;
 use Illuminate\Http\Request;
 
-use App\Models\Dialogue;
+use App\Models\Dialogue\Dialogue;
 
 use App\Models\Character\Character;
 use App\Models\Character\CharacterDialogueImage;
@@ -121,7 +121,7 @@ class DialogueController extends Controller
     public function postCreateEditDialogue(Request $request, DialogueManager $service, $id = null)
     {
         $data = $request->only([
-            'dialogue', 'speaker_name', 'speaker_type', 'speaker_id', 'dialogue_name', 'image_id', 'img_url'
+            'dialogue', 'speaker_name', 'speaker_type', 'speaker_id', 'dialogue_name', 'image_id', 'img_url', 'view_limit'
         ]);
         if($id && $service->updateDialogue(Dialogue::find($id), $data)) {
             flash('Dialogue updated successfully.')->success();
