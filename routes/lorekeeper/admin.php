@@ -467,5 +467,11 @@ Route::group(['prefix' => 'dialogue', 'middleware' => 'power:manage_characters']
     Route::post('create/child/{id}', 'DialogueController@postCreateChildDialogue');
     Route::get('edit/child/{id}', 'DialogueController@getEditChildDialogue');
     Route::post('edit/child/{id}', 'DialogueController@postEditChildDialogue');
+
+    // Links
+    Route::get('edit-link/{id}', 'DialogueController@getEditLink');
+    Route::post('edit-link/{id}', 'DialogueController@postEditLink');
+    Route::get('delete-link/{id}', 'DialogueController@getDeleteLink');
+    Route::post('delete-link/{id}', 'DialogueController@postDeleteLink');
     
 });

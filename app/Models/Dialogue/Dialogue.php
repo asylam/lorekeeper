@@ -63,7 +63,23 @@ class Dialogue extends Model
      */
     public function children() 
     {
-        return $this->hasMany('App\Models\Dialogue\Dialogue', 'parent_id');
+        return $this->hasMany('App\Models\Dialogue\Dialogue', 'parent_id')->with('children');
+    }
+
+    /**
+     * Get the link dialogues
+     */
+    public function links()
+    {
+        return $this->hasMany('App\Models\Dialogue\DialogueLink', 'parent_id', 'id');
+    }
+
+    /**
+     * Get the link dialogues
+     */
+    public function reverseLinks()
+    {
+        return $this->hasMany('App\Models\Dialogue\DialogueLink', 'child_id', 'id');
     }
 
     /**
@@ -74,6 +90,7 @@ class Dialogue extends Model
         if(isset($this->speaker_id)) {
             if($this->speaker_type == 'Character') return $this->belongsTo('App\Models\Character\Character', 'speaker_id');
             elseif($this->speaker_type == 'User')  return $this->belongsTo('App\Models\User\User', 'speaker_id');
+            elseif($this->speaker_type == 'Link')  return $this->belongsTo('App\Models\Dialogue', 'speaker_id');
             elseif($this->speaker_type == 'Response') return Auth::user();
         }
         else 
@@ -122,10 +139,46 @@ class Dialogue extends Model
         if(!$this->speaker_name) {
             if($this->speaker_type == 'Character') { if($this->speaker->name) return $this->speaker->name; else return $this->speaker->fullName; }
             if($this->speaker_type == 'User') return $this->speaker->name;
+            if($this->speaker_type == 'Link') return $this->speaker->displayName;
             if($this->speaker_type == 'Response' && Auth::check()) return Auth::user()->name; else return 'You';
         }
         if($this->speaker_name == 'Username' && Auth::check()) return Auth::user()->name;
         else if($this->speaker_name == 'Username' && !Auth::check()) return 'You';
         else return $this->speaker_name;
+    }
+    
+    /**
+     * returns the speaker's username
+     */
+    public function getDropdownAttribute()
+    {
+        $name = strip_tags($this->displayName);
+        $dialogue = substr(strip_tags($this->dialogue), 0, 25) . (strlen(strip_tags($this->dialogue)) > 25 ? '...' : '');
+
+        return $name . ': ' . $dialogue;
+    }
+
+    /**
+     * Get the top parent dialogue
+     */
+    public function topParent()
+    {
+        if(!$this->parent_id) return $this;
+        else return $this->parent->topParent();
+    }
+
+    public function allChildren()
+    {
+        $children = [];
+        $dialogues = [$this];
+        while(count($dialogues) > 0){
+            $nextDialogues = [];
+            foreach ($dialogues as $dialogue) {
+                $children = array_merge($children, $dialogue->children->all());
+                $nextDialogues = array_merge($nextDialogues, $dialogue->children->all());
+            }
+            $dialogues = $nextDialogues;
+        }
+        return collect($children); //Collection Illuminate\Database\Eloquent\
     }
 }
