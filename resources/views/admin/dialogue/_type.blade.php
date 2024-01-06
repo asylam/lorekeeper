@@ -1,13 +1,23 @@
-{!! Form::label('Speaker Id:') !!} 
+{!! Form::label('Speaker:') !!}
 {!! Form::select('speaker_id', $types, null, ['class' => 'form-control selectize', 'id' => 'speaker-type']) !!}
 
-@if($type == 'Character')
+@if($type == 'Character' || $type == 'Figure')
     <script>
         $('#character-emotion').removeClass('hide');
     </script>
-@else 
+@else
     <script>
         $('#character-emotion').addClass('hide');
+    </script>
+@endif
+
+@if($type == 'Link')
+    <script>
+        $('#character-dialogue').addClass('hide');
+    </script>
+@else
+    <script>
+        $('#character-dialogue').removeClass('hide');
     </script>
 @endif
 

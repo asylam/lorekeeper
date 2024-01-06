@@ -29,10 +29,16 @@ class DialogueController extends Controller
                 'dialogue' => $child->dialogue,
             ];
         }
+        foreach($dialogue->links as $link) {
+            $responses[] = [
+                'id' => $link->child->id,
+                'dialogue' => $link->child->dialogue,
+            ];
+        }
 
         // if $dialogue->dialogue contains {Username} then replace it with the current user's username
         if(Auth::check()) {
-            $dialogue->dialogue = str_replace('{Username}', Auth::user()->username, $dialogue->dialogue);
+            $dialogue->dialogue = str_replace('{Username}', Auth::user()->name, $dialogue->dialogue);
         }
         else $dialogue->dialogue = str_replace('{Username}', 'You', $dialogue->dialogue);
 

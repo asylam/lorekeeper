@@ -12,45 +12,47 @@
     <div class="col-md-6">
         <div class="form-group">
             {!! Form::label('speaker_type', 'Speaker Type:') !!}
-            {!! Form::select('speaker_type', ['Character' => 'Character', 'User' => 'User', 'Response' => 'Response', 'Narration' => 'Narration'], $dialogue->speaker_type, ['class' => 'form-control', 'id' => 'speaker-type-edit']) !!}
+            {!! Form::select('speaker_type', ['Character' => 'Character', 'Figure' => 'Figure', 'User' => 'User', 'Response' => 'Response', 'Narration' => 'Narration', 'Link' => 'Link'], $dialogue->speaker_type, ['class' => 'form-control', 'id' => 'speaker-type-edit']) !!}
         </div>
     </div>
     <div class="col-md-6" id="speaker-group-edit">
-        {!! Form::label('Speaker Id:') !!} 
+        {!! Form::label('Speaker:') !!}
         {!! Form::select('speaker_id', $types, $dialogue->speaker_id, ['class' => 'form-control selectize']) !!}
     </div>
 </div>
 <div class="form-group" id="character-emotion">
-    {!! Form::label('Speaker Image:') !!} 
+    {!! Form::label('Speaker Image:') !!}
     {!! Form::select('image_id', $images, $dialogue->image_id, ['class' => 'form-control']) !!}
 </div>
-@if($dialogue->speaker_type == 'Character')
-<div class="form-group">
+<div class="form-group" id="character-dialogue">
     {!! Form::label('Dialogue') !!}
     {!! Form::textarea('dialogue', $dialogue->dialogue, ['class' => 'form-control']) !!}
 </div>
-@endif
 <div class="text-right">
     {!! Form::submit($dialogue->id ? 'Edit' : 'Create', ['class' => 'btn btn-primary']) !!}
 </div>
 
 {!! Form::close() !!}
 
+{!! Form::text('tree', $dialogue->topParent()->id, ['class' => 'd-none form-control', 'id' => 'tree']) !!}
+
 <script>
-$('.selectize').selectize();
-$( document ).ready(function() {   
+$( document ).ready(function() {
+    $('.selectize').selectize();
     $('#speaker-type-edit').change(function() {
         var type = $('#speaker-type-edit').val();
+        var tree = $('#tree').val();
         $.ajax({
-        type: "GET", url: "{{ url('admin/dialogue/check-type') }}?type="+type, dataType: "text"
+        type: "GET", url: "{{ url('admin/dialogue/check-type') }}?type="+type+"&tree="+tree, dataType: "text"
       }).done(function (res) { $("#speaker-group-edit").html(res); }).fail(function (jqXHR, textStatus, errorThrown) { alert("AJAX call failed: " + textStatus + ", " + errorThrown); });
     });
     // speaker id
     $('#speaker-group').change(function() {
-    var id = $('#speaker-group-edit').find(":selected").val();
-    $.ajax({
-        type: "GET", url: "{{ url('admin/dialogue/get-images') }}?id="+id, dataType: "text"
-    }).done(function (res) { $("#character-emotion").html(res); }).fail(function (jqXHR, textStatus, errorThrown) { alert("AJAX call failed: " + textStatus + ", " + errorThrown); });
+        var id = $('#speaker-group-edit').find(":selected").val();
+        var type = $('#speaker-type-edit').val();
+        $.ajax({
+            type: "GET", url: "{{ url('admin/dialogue/get-images') }}?id="+id+"&type="+type, dataType: "text"
+        }).done(function (res) { $("#character-emotion").html(res); }).fail(function (jqXHR, textStatus, errorThrown) { alert("AJAX call failed: " + textStatus + ", " + errorThrown); });
     });
 });
 </script>
