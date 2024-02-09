@@ -21,18 +21,18 @@
             @endif
         </div>
         <div class="world-entry-text">
-            @if($prompt->summary)
+            @if ($prompt->summary)
                 @php
-                    $summary = preg_replace('/\@dialogue\(([0-9]+)\)/', ''.view("components.dialogue", ["id" => "$1"]).'', $prompt->summary);
+                    $summary = preg_replace('/\@dialogue\(([0-9]+)\)/', '' . view('components.dialogue', ['id' => "$1"]) . '', $prompt->summary);
                 @endphp
                 <p>{!! $summary !!}</p>
             @endif
             <h3 class="mb-3"><a data-toggle="collapse" href="#prompt-{{ $prompt->id }}" @if (isset($isPage)) aria-expanded="true" @endif>Details <i class="fas fa-angle-down"></i></a></h3>
             <div class="collapse @if (isset($isPage)) show @endif mb-5" id="prompt-{{ $prompt->id }}">
                 <h4>Details</h4>
-                @if($prompt->parsed_description)
+                @if ($prompt->parsed_description)
                     @php
-                        $text = preg_replace('/<p>@dialogue\(([0-9]+)\)<\/p>/', ''.view("components.dialogue", ["id" => "$1"]).'', $prompt->parsed_description);
+                        $text = preg_replace('/<p>@dialogue\(([0-9]+)\)<\/p>/', '' . view('components.dialogue', ['id' => "$1"]) . '', $prompt->parsed_description);
                     @endphp
                     {!! $text !!}
                 @else
