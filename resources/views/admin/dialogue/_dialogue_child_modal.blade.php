@@ -34,7 +34,7 @@
 
 {!! Form::close() !!}
 
-{!! Form::text('tree', \App\Models\Dialogue::find($id)->topParent()->id, ['class' => 'd-none form-control', 'id' => 'tree']) !!}
+{!! Form::text('tree', \App\Models\Dialogue\Dialogue::find($id)->topParent()->id, ['class' => 'd-none form-control', 'id' => 'tree']) !!}
 
 <script>
     $('.selectize').selectize();

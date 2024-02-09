@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Log;
 use Auth;
 use Config;
 use Illuminate\Http\Request;
@@ -77,9 +78,20 @@ class DialogueController extends Controller
     {
         $id = $request->input('id');
         $dialogue = Dialogue::find($request->input('dialogue'));
-        if($type == 'Character') $character = Character::find($id);
-        elseif($type == 'Link') return 'Dialogue taken from link.';
-        if(!$character) return 'Error finding character';
+
+        $type = $dialogue->speaker_type ?? $request->input('type');
+
+        if($type == 'Character') {
+            $character = Character::find($id);
+            if(!$character) {
+                return 'Error finding character';
+            }
+            if (!$character->dialogueImages->count()) {
+                return null;
+            }
+        } elseif ($type == 'Link') {
+            return 'Dialogue taken from link.';
+        }
 
         return view('admin.dialogue._images', [
             'images' => ['None' => 'Select an Image'] + $character->dialogueImages->pluck('emotion', 'id')->toArray(),
@@ -330,13 +342,15 @@ class DialogueController extends Controller
     }
     
     
-    /***************
-     *  LINKS
-     ****************/
+    /*************************************************************************************
+     * 
+     *  DIALOGUE LINKS
+     * 
+     *************************************************************************************/
 
-
-
-
+    /**
+     * Edits a dialogue link
+     */
     public function getEditLink($id)
     {
         $link = DialogueLink::findOrFail($id);
@@ -348,6 +362,9 @@ class DialogueController extends Controller
         ]);
     }
 
+    /**
+     * Edits a dialogue link
+     */
     public function postEditLink(Request $request, DialogueManager $service, $id)
     {
         $data = $request->only([
@@ -362,6 +379,9 @@ class DialogueController extends Controller
         return redirect()->back();
     }
 
+    /**
+     * Deletes a dialogue link
+     */
     public function getDeleteLink($id)
     {
         $link = DialogueLink::find($id);
@@ -371,6 +391,9 @@ class DialogueController extends Controller
         ]);
     }
 
+    /**
+     * Deletes a dialogue link
+     */
     public function postDeleteLink(Request $request, DialogueManager $service, $id)
     {
         $link = DialogueLink::find($id);

@@ -19,21 +19,25 @@ class DialogueController extends Controller
     public function getText(Request $request)
     {
         $id = $request->input('id');
-        if(!$id) abort(404);
+        if(!$id) {
+            abort(404);
+        }
         $dialogue = Dialogue::find($id);
 
         $responses = [];
 
         foreach($dialogue->children as $child) {
             $responses[] = [
-                'id' => $child->id,
+                'id'       => $child->id,
+                'name'     => $child->dialogue_name ?? Str::limit($child->dialogue, 25, $end='...'),
                 'dialogue' => $child->dialogue,
-                'name' => $child->dialogue_name ?? Str::limit($child->dialogue, 25, $end='...')
             ];
         }
+
+        // Linked dialogues are entire trees of dialogue
         foreach($dialogue->links as $link) {
             $responses[] = [
-                'id' => $link->child->id,
+                'id'       => $link->child->id,
                 'dialogue' => $link->child->dialogue,
             ];
         }
@@ -45,21 +49,11 @@ class DialogueController extends Controller
         else $dialogue->dialogue = str_replace('{Username}', 'You', $dialogue->dialogue);
 
         // check if the root dialogue has a view limit
-        if($dialogue->root->view_limit && !$request->input('staff')) {
-            // if the current dialogue is the root dialogue, simply warn the user that continueing will increment the view count
-            if($dialogue->root->id == $dialogue->id)
-            {
-                return response()->json([
-                    'image' => $dialogue->image ? '<img src="'.$dialogue->image.'" class="img-fluid">' : null,
-                    'name' => $dialogue->displayName ?? ' ',
-                    'text' => $dialogue->dialogue,
-                    'responses' => $responses,
-                    'img_url' => $dialogue->img_url ? '<img src="'.$dialogue->img_url.'" class="img-fluid mx-auto">' : null,
-                    'view_limit' => $dialogue->view_limit,
-                ]);
-            }
+        if($dialogue->topParent()->view_limit && !$request->input('staff')) {
             // check if the user has already viewed the dialogue
-            if(!Auth::check()) abort(404);
+            if(!Auth::check()) {
+                abort(404);
+            }
             $userDialogue = Auth::user()->dialogues()->where('dialogue_id', $dialogue->root->id)->first();
             if($userDialogue) {
                 if($userDialogue->view_count >= $dialogue->root->view_limit) {
@@ -75,6 +69,18 @@ class DialogueController extends Controller
                 $userDialogue = Auth::user()->dialogues()->create([
                     'dialogue_id' => $dialogue->root->id,
                     'view_count' => 1,
+                ]);
+            }
+            // if the current dialogue is the root dialogue, simply warn the user that continueing will increment the view count
+            if($dialogue->topParent()->id == $dialogue->id)
+            {
+                return response()->json([
+                    'image' => $dialogue->image ? '<img src="'.$dialogue->image.'" class="img-fluid">' : null,
+                    'name' => $dialogue->displayName ?? ' ',
+                    'text' => $dialogue->dialogue,
+                    'responses' => $responses,
+                    'img_url' => $dialogue->img_url ? '<img src="'.$dialogue->img_url.'" class="img-fluid mx-auto">' : null,
+                    'view_limit' => $dialogue->view_limit,
                 ]);
             }
         }
